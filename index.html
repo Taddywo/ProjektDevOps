@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>DevOps Dashboard</title>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background: white;
+            width: 700px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 6px solid #007bff; /* Niebieski pasek ozdobny */
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-top: 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        p {
+            line-height: 1.6;
+            color: #555;
+        }
+        .status-box {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        .status-icon {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        /* Styl dla cytatu - wygląda jak log systemowy */
+        .result-box {
+            background-color: #2d2d2d;
+            color: #50fa7b; /* Zielony kolor tekstu jak w terminalu */
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-size: 18px;
+            min-height: 50px;
+            border: 1px solid #444;
+        }
+        .refresh-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .refresh-btn:hover {
+            background-color: #0056b3;
+        }
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #999;
+            text-align: right;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Raport Laboratorium DevOps</h1>
+        
+        <p>
+            Niniejsza aplikacja demonstruje działanie architektury mikroserwisów.
+            Warstwa prezentacji (ten widok) działa na serwerze <b>Nginx</b> i komunikuje się
+            z warstwą logiczną (API) napisaną w języku <b>Python</b>.
+        </p>
+        
+        <div class="status-box">
+            <span class="status-icon">●</span> Status połączenia z API: <span id="conn-status" style="margin-left: 5px;">Sprawdzanie...</span>
+        </div>
+
+        <p>Ostatni komunikat odebrany z backendu:</p>
+
+        <div id="api-output" class="result-box">
+            Oczekiwanie na dane...
+        </div>
+
+        <button class="refresh-btn" onclick="pobierzDane()">Pobierz nowy komunikat</button>
+
+        <div class="footer">
+            Laboratorium: Dawid Szymoniak
+        </div>
+    </div>
+
+    <script>
+        function pobierzDane() {
+            // Frontend łączy się z backendem
+            fetch('http://localhost:5000/api/quote')
+                .then(response => {
+                    if (!response.ok) throw new Error("Błąd sieci");
+                    return response.json();
+                })
+                .then(data => {
+                    // SUKCES
+                    document.getElementById('conn-status').innerText = "AKTYWNE";
+                    
+                    // Formatowanie: "Autor - Treść"
+                    const ladnyTekst = `${data.author} - "${data.txt}"`;
+
+                    document.getElementById('api-output').innerText = ladnyTekst;
+                })
+                .catch(error => {
+                    // BŁĄD
+                    document.getElementById('conn-status').innerText = "BŁĄD POŁĄCZENIA";
+                    document.getElementById('conn-status').style.color = "red";
+                    document.getElementById('api-output').innerText = "Nie można połączyć się z kontenerem Python API.";
+                    document.getElementById('api-output').style.color = "#ff5555";
+                });
+        }
+
+        // Uruchom funkcję od razu po załadowaniu strony
+        pobierzDane();
+    </script>
+
+</body>
+</html>

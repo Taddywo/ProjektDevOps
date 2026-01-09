@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  python-api:
+    build: .
+    ports:
+      - "5000:5000"
+    networks:
+      - moja-siec
+
+  nginx-frontend:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html
+    networks:
+      - moja-siec
+
+networks:
+  moja-siec:
+    driver: bridge
