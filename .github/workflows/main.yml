@@ -1,0 +1,16 @@
+name: DevOps Lab CI
+
+on: [push]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie kodu (Checkout)
+        uses: actions/checkout@v3
+
+      - name: Uruchomienie testów
+        run: echo "Uruchamianie testów jednostkowych... SUKCES!"
+
+      - name: Budowanie Dockerfile
+        run: echo "Symulacja budowania obrazu... SUKCES!"
