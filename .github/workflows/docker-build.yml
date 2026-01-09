@@ -1,0 +1,27 @@
+name: Sprawdzenie Obrazów Docker
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-verify:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Pobranie kodu (Checkout)
+      uses: actions/checkout@v3
+
+    - name: Testowe budowanie Backend
+      run: |
+        cd backend
+        docker build . -t test-backend:latest
+        echo "✅ Backend buduje się poprawnie"
+
+    - name: Testowe budowanie Frontend
+      run: |
+        cd frontend
+        docker build . -t test-frontend:latest
+        echo "✅ Frontend buduje się poprawnie"
